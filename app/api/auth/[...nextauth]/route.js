@@ -9,11 +9,6 @@ export const authOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      authorization: {
-        params: {
-          redirect_uri: process.env.WEB + "/api/auth/callback/google",
-        },
-      },
     }),
     CredentialsProvider({
       id: "credentials",
@@ -31,14 +26,15 @@ export const authOptions = {
             isOrg: credentials.isOrg,
           };
 
+          const controller = new AbortController();
+          setTimeout(() => controller.abort(), 5000);
+
           const response = await fetch(`${api}login`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
+            signal: controller.signal,
           });
-
           const res = await response.json();
 
           if (res.succeed) {
