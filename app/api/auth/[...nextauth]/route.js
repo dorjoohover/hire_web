@@ -4,6 +4,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { api } from "@/app/utils/routes";
 
 export const authOptions = {
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
