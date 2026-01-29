@@ -11,7 +11,6 @@ const Completion = ({ code, showReport, id }) => {
   const [progress, setProgress] = useState(0);
   const [svgStage, setSvgStage] = useState("doc");
   const [stage, setStage] = useState("processing");
-  const [jobId, setJobId] = useState(null);
 
   const messageShownRef = useRef({
     submitted: false,
@@ -38,16 +37,14 @@ const Completion = ({ code, showReport, id }) => {
           clearInterval(interval);
           setStage("failed");
           messageApi.error(
-            result.message || "Тайлан боловсруулахад алдаа гарлаа."
+            result.message || "Тайлан боловсруулахад алдаа гарлаа.",
           );
           return;
         }
 
-        const { status, progress, jobId: newJobId } = result.payload;
+        const { status, progress} = result.payload;
 
-        if (!jobId && newJobId) {
-          setJobId(newJobId);
-        }
+
 
         setProgress(progress || 0);
 
@@ -72,7 +69,6 @@ const Completion = ({ code, showReport, id }) => {
       }
     };
 
-    // 1️⃣ First fetch with code to get jobId
     const init = async () => {
       try {
         const result = await getReportStatus(code);
@@ -80,21 +76,18 @@ const Completion = ({ code, showReport, id }) => {
         if (!result.success) {
           setStage("failed");
           messageApi.error(
-            result.message || "Тайлан боловсруулахад алдаа гарлаа."
+            result.message || "Тайлан боловсруулахад алдаа гарлаа.",
           );
           return;
         }
 
-        const { status, progress, jobId: newJobId } = result.payload;
+        const { status, progress } = result.payload;
 
-        if (!newJobId) throw new Error("No jobId returned from server");
 
-        setJobId(newJobId);
         setProgress(progress || 0);
 
-        // Start interval polling with jobId
         interval = setInterval(() => {
-          fetchStatus(newJobId);
+          fetchStatus(code);
         }, 2000);
       } catch (err) {
         console.error("❌ Initial status fetch error:", err);
@@ -163,10 +156,10 @@ const Completion = ({ code, showReport, id }) => {
               {stage === "ready" && showReport
                 ? "Таны тайлан бэлэн боллоо!"
                 : stage === "ready" && !showReport
-                ? "Тест өгч дууслаа!"
-                : stage === "failed"
-                ? "Алдаа гарлаа."
-                : "Тайлан боловсруулж байна..."}
+                  ? "Тест өгч дууслаа!"
+                  : stage === "failed"
+                    ? "Алдаа гарлаа."
+                    : "Тайлан боловсруулж байна..."}
             </h1>
 
             <p className="text-gray-700 leading-5 px-6 min-h-[40px]">
